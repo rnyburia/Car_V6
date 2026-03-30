@@ -1,0 +1,42 @@
+export default async function handler(req, res) {
+  // Your Telegram credentials
+  const token = "8619032757:AAGQpUFEbMg7StBIX3x-p35vxtiGdrpiMXs";
+  const chatId = "8166157498";
+
+  // Check request method
+  if (req.method === "POST") {
+    const { name, location, message } = req.body;
+
+    const msgText = `
+🚗 NEW PARKING ALERT
+
+👤 Name: ${name || "Anonymous"}
+📍 Location: ${location || "Not given"}
+💬 Message: ${message || "No message"}
+    `;
+
+    try {
+      const response = await fetch(
+        `https://api.telegram.org/bot${token}/sendMessage`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            chat_id: chatId,
+            text: msgText,
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      return res.status(200).json({ success: true, data });
+    } catch (error) {
+      return res.status(500).json({ error: error.message });
+    }
+  } else {
+    return res.status(405).json({ error: "Method not allowed" });
+  }
+}

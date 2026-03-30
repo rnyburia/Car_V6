@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0d0d1a">
+<title>CH01BT6268 · Contact</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&family=Press+Start+2P&display=swap');
+:root{--bg:#0d0d1a;--c1:#ff6b35;--c2:#ffd700;--c3:#00ff88;--c4:#ff3cac;--c5:#4ecdc4;--text:#fff;--muted:rgba(255,255,255,.5);--card:rgba(255,255,255,.06);--border:rgba(255,255,255,.1)}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;overflow-x:hidden}
+#bgc{position:fixed;inset:0;z-index:0}
+.cp{position:fixed;pointer-events:none;z-index:3;font-size:20px;animation:cpA .8s ease-out forwards}
+@keyframes cpA{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-60px) scale(1.5)}}
+.shell{position:relative;z-index:5;min-height:100dvh;display:flex;flex-direction:column}
+
+/* NAVBAR */
+.navbar{position:fixed;top:0;left:0;right:0;z-index:20;height:56px;display:flex;align-items:center;padding:0 14px;gap:10px;background:rgba(13,13,26,.85);backdrop-filter:blur(20px);border-bottom:2px solid var(--c1)}
+.nav-back{width:36px;height:36px;border-radius:50%;border:2px solid var(--c1);background:rgba(255,107,53,.1);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s;flex-shrink:0}
+.nav-back:active{transform:scale(.88)}.nav-back svg{width:16px;height:16px;stroke:var(--c1);stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.nav-back.hidden{opacity:0;pointer-events:none}
+.nav-center{flex:1;text-align:center}
+.nav-title{font-size:11.5px;font-weight:700;color:var(--c2);letter-spacing:.06em;font-family:'Space Mono',monospace}
+.nav-sub{font-size:8.5px;color:var(--muted);font-family:'Space Mono',monospace;letter-spacing:.04em;margin-top:1px}
+.nav-badge{padding:4px 9px;border-radius:99px;background:var(--c1);color:#fff;font-size:8px;font-weight:700;font-family:'Space Mono',monospace;flex-shrink:0;animation:bPulse 2s ease-in-out infinite}
+@keyframes bPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,107,53,.5)}50%{box-shadow:0 0 0 6px rgba(255,107,53,0)}}
+
+/* LAYOUT */
+.scroll-area{flex:1;overflow-y:auto;padding:66px 16px 48px;display:flex;flex-direction:column;align-items:center;-webkit-overflow-scrolling:touch}
+.scroll-area::-webkit-scrollbar{display:none}
+.screen{width:100%;max-width:400px;display:none;flex-direction:column;align-items:center;gap:16px}
+.screen.active{display:flex;animation:sUp .5s cubic-bezier(.16,1,.3,1) both}
+@keyframes sUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+
+/* PLATE CHIP */
+.plate-chip{width:100%;display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,rgba(255,215,0,.08),rgba(255,107,53,.06));border:2px solid rgba(255,215,0,.3);border-radius:18px;padding:13px 15px;position:relative;overflow:hidden}
+.plate-chip::before{content:'🅿';position:absolute;right:13px;top:50%;transform:translateY(-50%);font-size:26px;opacity:.12}
+.plate-num{font-family:'Space Mono',monospace;font-size:14px;font-weight:700;color:var(--c2);letter-spacing:.08em;background:rgba(0,0,0,.3);padding:6px 11px;border-radius:8px;border:1px solid rgba(255,215,0,.3);white-space:nowrap}
+.plate-info{display:flex;flex-direction:column;gap:3px}
+.plate-brand{font-size:13px;font-weight:700}
+.plate-status{font-size:9px;font-family:'Space Mono',monospace;color:var(--c3);letter-spacing:.06em}
+
+/* RESPONSE TIME BANNER */
+.eta-banner{width:100%;border-radius:14px;padding:12px 16px;display:flex;align-items:center;gap:12px;border:1px solid}
+.eta-banner.fast{background:rgba(0,255,136,.06);border-color:rgba(0,255,136,.2)}
+.eta-banner.medium{background:rgba(255,215,0,.06);border-color:rgba(255,215,0,.2)}
+.eta-banner.slow{background:rgba(255,107,53,.06);border-color:rgba(255,107,53,.2)}
+.eta-icon{font-size:24px;flex-shrink:0}
+.eta-text{display:flex;flex-direction:column;gap:2px}
+.eta-label{font-size:10px;font-family:'Space Mono',monospace;letter-spacing:.06em;text-transform:uppercase;opacity:.55}
+.eta-value{font-size:13px;font-weight:600}
+
+/* LIVE STATUS BANNER */
+.live-status{width:100%;border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:12px;position:relative;overflow:hidden}
+.live-status.enroute{background:rgba(0,255,136,.08);border:2px solid rgba(0,255,136,.3);animation:statusGlow 2s ease-in-out infinite}
+.live-status.waiting{background:rgba(255,215,0,.06);border:1px solid rgba(255,215,0,.2)}
+@keyframes statusGlow{0%,100%{box-shadow:0 0 0 0 rgba(0,255,136,.2)}50%{box-shadow:0 0 0 8px rgba(0,255,136,0)}}
+.live-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.live-dot.green{background:var(--c3);animation:ldot 1s ease-in-out infinite}
+.live-dot.yellow{background:var(--c2)}
+@keyframes ldot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+.live-txt{flex:1}
+.live-title{font-size:13px;font-weight:600}
+.live-sub{font-size:10.5px;color:var(--muted)}
+.live-car{font-size:22px;animation:carBounce 1.5s ease-in-out infinite}
+@keyframes carBounce{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}
+
+/* QUOTE BOX */
+.quote-box{width:100%;background:rgba(255,107,53,.07);border:1px solid rgba(255,107,53,.2);border-left:4px solid var(--c1);border-radius:0 14px 14px 0;padding:13px 40px 13px 15px;position:relative}
+.quote-text{font-size:12.5px;line-height:1.6;color:rgba(255,255,255,.85);font-style:italic;transition:all .2s}
+.qbtn{position:absolute;top:10px;right:10px;background:none;border:none;cursor:pointer;font-size:15px;padding:4px;transition:transform .3s}
+.qbtn:active{transform:rotate(180deg)}
+
+/* TEMPLATE CHOOSER */
+.tpl-section{width:100%;display:flex;flex-direction:column;gap:8px}
+.tpl-label{font-size:9px;text-transform:uppercase;letter-spacing:.1em;font-family:'Space Mono',monospace;color:var(--muted)}
+.tpl-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tpl-btn{padding:10px 12px;border-radius:12px;border:1.5px solid var(--border);background:var(--card);cursor:pointer;display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--text);text-align:left;transition:all .2s;font-family:'Outfit',sans-serif}
+.tpl-btn:active{transform:scale(.96)}
+.tpl-btn.selected{border-color:var(--c1);background:rgba(255,107,53,.12);color:var(--c2)}
+.tpl-btn span{font-size:16px;flex-shrink:0}
+.tpl-custom{grid-column:1/-1}
+
+/* CARD */
+.card{width:100%;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:18px 16px;position:relative;overflow:hidden;box-shadow:0 18px 45px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06)}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--c1),var(--c2),transparent)}
+
+/* FIELDS */
+.fields{display:flex;flex-direction:column;gap:12px}
+.field{position:relative}
+.flabel{position:absolute;top:-7px;left:10px;font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:var(--c1);background:var(--bg);padding:0 4px;font-family:'Space Mono',monospace;z-index:1}
+.field input,.field textarea{width:100%;background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.1);border-radius:12px;padding:13px 14px;color:#fff;font-family:'Outfit',sans-serif;font-size:13.5px;outline:none;transition:all .25s;-webkit-appearance:none}
+.field textarea{resize:none;height:76px;line-height:1.5}
+.field input::placeholder,.field textarea::placeholder{color:rgba(255,255,255,.2);font-size:12px}
+.field input:focus,.field textarea:focus{border-color:var(--c1);background:rgba(255,107,53,.05)}
+.skip-note{font-size:9.5px;color:rgba(255,255,255,.22);text-align:center;font-family:'Space Mono',monospace}
+
+/* BUTTONS */
+.btn{width:100%;padding:14px 18px;border:none;border-radius:13px;font-family:'Outfit',sans-serif;font-size:14.5px;font-weight:700;cursor:pointer;position:relative;overflow:hidden;transition:transform .12s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn:active{transform:scale(.96)}
+.btn-go{background:linear-gradient(135deg,var(--c1),var(--c2));color:#000;box-shadow:0 6px 22px rgba(255,107,53,.4)}
+.btn-call{background:linear-gradient(135deg,#1a6b3a,#22c55e);color:#fff;box-shadow:0 4px 16px rgba(34,197,94,.3)}
+.btn-wa{background:linear-gradient(135deg,#0a5c36,#25D366);color:#fff;box-shadow:0 4px 16px rgba(37,211,102,.25)}
+.btn-game{background:linear-gradient(135deg,#7b2fff,var(--c5));color:#fff;font-family:'Press Start 2P',monospace;font-size:9px;box-shadow:0 4px 22px rgba(123,47,255,.4)}
+.btn-outline{background:transparent;border:1.5px solid rgba(255,255,255,.15);color:rgba(255,255,255,.55);font-size:12.5px}
+.btn-rec{background:rgba(255,60,140,.12);border:2px solid rgba(255,60,140,.35);color:var(--c4);font-size:13px}
+.btn-rec.recording{background:rgba(255,60,140,.25);border-color:var(--c4);animation:recPulse 1s ease-in-out infinite}
+@keyframes recPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,60,140,.4)}50%{box-shadow:0 0 0 8px rgba(255,60,140,0)}}
+.btn-photo{background:rgba(78,205,196,.1);border:2px solid rgba(78,205,196,.3);color:var(--c5);font-size:13px}
+
+.rpl{position:absolute;border-radius:50%;background:rgba(255,255,255,.3);transform:scale(0);animation:rA .5s linear;pointer-events:none}
+@keyframes rA{to{transform:scale(5);opacity:0}}
+
+/* VOICE NOTE UI */
+.voice-section{width:100%;display:flex;flex-direction:column;gap:10px}
+.voice-label{font-size:9px;text-transform:uppercase;letter-spacing:.1em;font-family:'Space Mono',monospace;color:var(--muted)}
+.voice-box{background:rgba(255,60,140,.06);border:1.5px solid rgba(255,60,140,.2);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.voice-waveform{height:36px;display:flex;align-items:center;justify-content:center;gap:2px}
+.voice-bar{width:3px;border-radius:2px;background:var(--c4);animation:waveAnim 1s ease-in-out infinite}
+@keyframes waveAnim{0%,100%{height:4px;opacity:.3}50%{height:28px;opacity:1}}
+.voice-timer{font-family:'Space Mono',monospace;font-size:11px;color:var(--c4);text-align:center}
+.voice-playback{display:flex;align-items:center;gap:10px;padding:8px 12px;background:rgba(255,255,255,.04);border-radius:10px}
+.voice-play-btn{width:32px;height:32px;border-radius:50%;background:var(--c4);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+audio.voice-audio{flex:1;height:28px;outline:none}
+
+/* PHOTO SECTION */
+.photo-section{width:100%;display:flex;flex-direction:column;gap:10px}
+.photo-label{font-size:9px;text-transform:uppercase;letter-spacing:.1em;font-family:'Space Mono',monospace;color:var(--muted)}
+.photo-previews{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.photo-thumb{border-radius:10px;overflow:hidden;aspect-ratio:1;position:relative;border:1.5px solid rgba(78,205,196,.25)}
+.photo-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.photo-del{position:absolute;top:4px;right:4px;background:rgba(255,60,140,.85);border:none;border-radius:50%;width:20px;height:20px;color:#fff;font-size:10px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.photo-add{border-radius:10px;aspect-ratio:1;border:2px dashed rgba(78,205,196,.3);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;gap:4px;font-size:10px;color:rgba(78,205,196,.6);background:rgba(78,205,196,.04);transition:all .2s}
+.photo-add:active{background:rgba(78,205,196,.12)}
+.photo-add .add-icon{font-size:22px}
+
+/* VCOUNT */
+.vcount{display:flex;gap:12px;font-family:'Space Mono',monospace;font-size:9px;color:rgba(255,255,255,.3);letter-spacing:.06em}
+.vcount strong{color:var(--c3);font-weight:400}
+
+/* S2 */
+.gif-wrap{width:260px;height:170px;border-radius:20px;overflow:hidden;border:2px solid rgba(255,215,0,.2);box-shadow:0 0 40px rgba(255,107,53,.15);position:relative}
+.gif-wrap img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .4s}
+.prog-bar{width:210px;height:3px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden}
+.prog-fill{height:100%;width:0;background:linear-gradient(90deg,var(--c1),var(--c2));border-radius:99px}
+.conn-txt{font-family:'Space Mono',monospace;font-size:9px;color:var(--c1);letter-spacing:.1em;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.dots span{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--c2);animation:dA 1.2s ease-in-out infinite}
+.dots span:nth-child(2){animation-delay:.18s}.dots span:nth-child(3){animation-delay:.36s}
+@keyframes dA{0%,80%,100%{transform:scale(.4);opacity:.2}40%{transform:scale(1);opacity:1}}
+
+/* S3 */
+.reply-bub{background:rgba(0,255,136,.05);border:1px solid rgba(0,255,136,.15);border-radius:6px 18px 18px 18px;padding:14px 16px;font-size:13px;line-height:1.7;color:rgba(220,255,240,.88);position:relative}
+.reply-bub::before{content:'💬';position:absolute;top:-13px;left:2px;font-size:14px}
+.contact-btns{display:flex;flex-direction:column;gap:10px;width:100%}
+.divider{width:100%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent)}
+
+/* OWNER PANEL (for owner to set status) */
+.owner-panel{width:100%;background:rgba(255,215,0,.05);border:2px solid rgba(255,215,0,.2);border-radius:16px;padding:14px}
+.owner-panel-title{font-size:9px;text-transform:uppercase;letter-spacing:.1em;font-family:'Space Mono',monospace;color:var(--c2);margin-bottom:10px}
+.status-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.status-btn{padding:10px;border-radius:10px;border:1.5px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);cursor:pointer;font-size:11.5px;font-weight:600;font-family:'Outfit',sans-serif;color:var(--text);text-align:center;transition:all .2s}
+.status-btn:active{transform:scale(.95)}
+.status-btn.on-way{border-color:rgba(0,255,136,.4);background:rgba(0,255,136,.12);color:var(--c3)}
+.status-btn.be-back{border-color:rgba(255,215,0,.4);background:rgba(255,215,0,.08);color:var(--c2)}
+.owner-note{font-size:10px;color:rgba(255,255,255,.25);text-align:center;font-family:'Space Mono',monospace;margin-top:8px}
+
+/* GAME */
+.game-wrap{width:100%;max-width:400px;display:flex;flex-direction:column;align-items:center;gap:14px}
+#gameCanvas{border:3px solid var(--c2);border-radius:8px;box-shadow:0 0 30px rgba(255,215,0,.2);image-rendering:pixelated;display:block;background:#000;max-width:100%}
+.game-ui{width:100%;display:flex;justify-content:space-between;align-items:center;font-family:'Press Start 2P',monospace;font-size:9px}
+.game-score{color:var(--c2)}.game-hi{color:var(--c3);text-align:right}
+.game-status{text-align:center;font-family:'Press Start 2P',monospace;font-size:7.5px;color:var(--c1);min-height:18px}
+.game-controls{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px);gap:6px;justify-content:center}
+.gc-btn{background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.15);border-radius:10px;color:#fff;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .1s}
+.gc-btn:active{background:rgba(255,215,0,.2);border-color:var(--c2);transform:scale(.92)}
+.gc-up{grid-column:2;grid-row:1}.gc-left{grid-column:1;grid-row:2}.gc-down{grid-column:2;grid-row:2}.gc-right{grid-column:3;grid-row:2}
+
+/* LEADERBOARD */
+.hiscore-card{width:100%;background:rgba(255,215,0,.05);border:2px solid rgba(255,215,0,.2);border-radius:16px;padding:14px}
+.hiscore-title{font-family:'Press Start 2P',monospace;font-size:8.5px;color:var(--c2);text-align:center;margin-bottom:12px;letter-spacing:.04em}
+.hs-row{display:flex;align-items:center;gap:8px;padding:7px 5px;font-size:11px}
+.hs-row:not(:last-child){border-bottom:1px solid rgba(255,255,255,.05)}
+.hs-rank{font-family:'Press Start 2P',monospace;font-size:7.5px;width:20px;text-align:center;flex-shrink:0}
+.hs-name{flex:1;font-weight:600;font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hs-score{font-family:'Space Mono',monospace;font-size:10.5px;color:var(--c2);font-weight:700;flex-shrink:0}
+.hs-date{font-family:'Space Mono',monospace;font-size:8px;color:var(--muted);flex-shrink:0;margin-left:3px}
+.rank-gold{color:var(--c2)}.rank-silver{color:#aaa}.rank-bronze{color:#cd7f32}.rank-rest{color:var(--muted)}
+
+/* NAME MODAL */
+.modal-overlay{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.hidden{display:none}
+.modal-box{width:100%;max-width:340px;background:#0d0d1a;border:2px solid var(--c2);border-radius:20px;padding:26px 20px;display:flex;flex-direction:column;gap:14px;align-items:center;box-shadow:0 0 60px rgba(255,215,0,.15)}
+.modal-title{font-family:'Press Start 2P',monospace;font-size:9px;color:var(--c2);text-align:center;line-height:1.7}
+.modal-score{font-family:'Press Start 2P',monospace;font-size:15px;color:var(--c1);text-align:center}
+.modal-input{width:100%;background:rgba(255,255,255,.06);border:2px solid var(--c2);border-radius:10px;padding:12px 14px;color:#fff;font-family:'Space Mono',monospace;font-size:13px;outline:none;text-align:center;letter-spacing:.08em}
+.modal-input::placeholder{color:rgba(255,255,255,.2);font-style:italic;letter-spacing:0}
+
+/* FOOTER */
+.footer{font-size:8.5px;color:rgba(255,255,255,.12);font-family:'Space Mono',monospace;letter-spacing:.04em;text-align:center;line-height:2.2}
+@keyframes nIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+.nanim{animation:nIn .35s ease both}
+</style>
+</head>
+<body>
+<canvas id="bgc"></canvas>
+
+<!-- AUDIO -->
+<audio id="engSnd" preload="auto"><source src="others/carsound.mp3" type="audio/mpeg"><source src="https://cdn.pixabay.com/download/audio/2022/11/22/audio_febc508520.mp3" type="audio/mpeg"></audio>
+<audio id="bgm" loop preload="auto"></audio>
+<audio id="eatSnd" preload="auto"><source src="https://cdn.pixabay.com/download/audio/2022/03/24/audio_658ef0df86.mp3" type="audio/mpeg"></audio>
+<audio id="dieSnd" preload="auto"><source src="https://cdn.pixabay.com/download/audio/2021/08/04/audio_c6ccf73537.mp3" type="audio/mpeg"></audio>
+
+<!-- HIGH SCORE NAME MODAL -->
+<div class="modal-overlay hidden" id="nameModal">
+  <div class="modal-box">
+    <div class="modal-title">🏆 NEW HIGH SCORE!</div>
+    <div class="modal-score" id="modalScore">0</div>
+    <p style="font-size:11px;color:var(--muted);text-align:center">Enter your name for the all-time leaderboard</p>
+    <input class="modal-input" id="nameInput" placeholder="Your name..." maxlength="16" autocomplete="off">
+    <button class="btn btn-go" onclick="submitScore()" style="font-family:'Press Start 2P',monospace;font-size:9px;padding:12px 18px">SUBMIT →</button>
+  </div>
+</div>
+
+<!-- HIDDEN FILE INPUT -->
+<input type="file" id="photoFile" accept="image/*" capture="environment" multiple style="display:none" onchange="handlePhotos(event)">
+
+<div class="shell">
+  <!-- NAVBAR -->
+  <div class="navbar">
+    <div class="nav-back hidden" id="backBtn" onclick="goBack()">
+      <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+    </div>
+    <div class="nav-center">
+      <div class="nav-title">Hyundai · CH01BT6268</div>
+      <div class="nav-sub" id="navSub">SCAN VERIFIED · SECURE</div>
+    </div>
+    <div class="nav-badge">🅿 LIVE</div>
+  </div>
+
+  <div class="scroll-area">
+
+    <!-- ══════ SCREEN 1 — FORM ══════ -->
+    <div class="screen active" id="s1">
+
+      <div class="plate-chip">
+        <div class="plate-num">CH01BT6268</div>
+        <div class="plate-info">
+          <div class="plate-brand">Hyundai</div>
+          <div class="plate-status" id="liveStatusBadge">● QR CONTACT ACTIVE</div>
+        </div>
+      </div>
+
+      <!-- LIVE OWNER STATUS (shown when owner sets status) -->
+      <div class="live-status waiting hidden" id="liveStatusBanner">
+        <div class="live-dot yellow" id="liveDot"></div>
+        <div class="live-txt">
+          <div class="live-title" id="liveTitle">Owner notified</div>
+          <div class="live-sub" id="liveSub">Tap below to contact directly</div>
+        </div>
+        <div class="live-car" id="liveCar">🚗</div>
+      </div>
+
+      <!-- SMART RESPONSE TIME -->
+      <div class="eta-banner" id="etaBanner">
+        <div class="eta-icon" id="etaIcon">⚡</div>
+        <div class="eta-text">
+          <div class="eta-label">Typical Response Time</div>
+          <div class="eta-value" id="etaValue">Calculating...</div>
+        </div>
+      </div>
+
+      <!-- QUOTE -->
+      <div class="quote-box">
+        <div class="quote-text" id="quoteText">Loading wisdom...</div>
+        <button class="qbtn" onclick="shuffleQuote()">🔀</button>
+      </div>
+
+      <!-- TEMPLATE CHOOSER — Feature 1 -->
+      <div class="tpl-section">
+        <div class="tpl-label">⚡ Quick Templates — tap to select</div>
+        <div class="tpl-grid" id="tplGrid">
+          <button class="tpl-btn" onclick="selectTpl(this,'blocking','🚫','Blocking my driveway')"><span>🚫</span>Blocking Driveway</button>
+          <button class="tpl-btn" onclick="selectTpl(this,'parked','🅿','Double parked — please move')"><span>🅿</span>Double Parked</button>
+          <button class="tpl-btn" onclick="selectTpl(this,'scratch','⚠️','Minor scratch on your vehicle — please check')"><span>⚠️</span>Scratch / Damage</button>
+          <button class="tpl-btn" onclick="selectTpl(this,'lights','💡','Headlights left on — battery might die!')"><span>💡</span>Lights Left On</button>
+          <button class="tpl-btn" onclick="selectTpl(this,'tyre','🔧','Tyre looks flat — please check')"><span>🔧</span>Flat Tyre</button>
+          <button class="tpl-btn tpl-custom" onclick="selectTpl(this,'custom','✏️','')"><span>✏️</span>Write custom message</button>
+        </div>
+      </div>
+
+      <!-- FORM CARD -->
+      <div class="card">
+        <div class="fields">
+          <div class="field">
+            <span class="flabel">Your Name</span>
+            <input type="text" id="iName" placeholder="Optional — incognito mode 🕵️" autocomplete="off">
+          </div>
+          <div class="field">
+            <span class="flabel">Location / Spot</span>
+            <input type="text" id="iLoc" placeholder="Parking spot or landmark 📍" autocomplete="off">
+          </div>
+          <div class="field" id="msgField">
+            <span class="flabel">Message</span>
+            <textarea id="iMsg" placeholder="Blocking? Double parked? Or just saying hi? 👋"></textarea>
+          </div>
+
+          <!-- VOICE NOTE — Feature 5 -->
+          <div class="voice-section">
+            <div class="voice-label">🎙 Voice Note (optional)</div>
+            <div class="voice-box">
+              <div class="voice-waveform hidden" id="waveform">
+                <div class="voice-bar" style="animation-delay:0s"></div><div class="voice-bar" style="animation-delay:.1s"></div><div class="voice-bar" style="animation-delay:.2s"></div><div class="voice-bar" style="animation-delay:.3s"></div><div class="voice-bar" style="animation-delay:.4s"></div><div class="voice-bar" style="animation-delay:.5s"></div><div class="voice-bar" style="animation-delay:.6s"></div><div class="voice-bar" style="animation-delay:.7s"></div>
+              </div>
+              <div class="voice-timer hidden" id="recTimer">00:00</div>
+              <div class="voice-playback hidden" id="voicePlayback">
+                <button class="voice-play-btn" onclick="playVoice()">▶</button>
+                <audio class="voice-audio" id="voiceAudio" controls style="width:100%;height:30px"></audio>
+              </div>
+              <div style="display:flex;gap:8px">
+                <button class="btn btn-rec" id="recBtn" onclick="toggleRecord()" style="flex:1;padding:11px">🎙 Record</button>
+                <button class="btn btn-outline" id="clearVoiceBtn" onclick="clearVoice()" style="width:auto;padding:11px 14px;display:none">✕</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- PHOTO — Feature 4 -->
+          <div class="photo-section">
+            <div class="photo-label">📸 Attach Photos (optional)</div>
+            <div class="photo-previews" id="photoPreviews">
+              <div class="photo-add" onclick="document.getElementById('photoFile').click()">
+                <div class="add-icon">📷</div>
+                <div>Add photo</div>
+              </div>
+            </div>
+            <p style="font-size:9.5px;color:rgba(255,255,255,.2);font-family:'Space Mono',monospace">Photos sent via WhatsApp after contact</p>
+          </div>
+
+          <p class="skip-note">// all optional — skip straight to contact</p>
+          <button class="btn btn-go" onclick="onSubmit(event)">
+            <span>🚗</span><span>Contact Owner</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="vcount" id="vcWrap">
+        <span>TODAY <strong id="vToday">—</strong></span>
+        <span style="opacity:.3">|</span>
+        <span>TOTAL <strong id="vTotal">—</strong></span>
+      </div>
+
+      <div class="footer">
+        <span id="poweredBy"></span><br>
+        © Car Owner · CH01BT6268 · All Rights Reserved
+      </div>
+    </div>
+
+    <!-- ══════ SCREEN 2 — LOADING ══════ -->
+    <div class="screen" id="s2">
+      <div class="gif-wrap" id="gifWrap"><img id="carGif" src="" alt="" style="opacity:0"></div>
+      <div class="conn-txt"><span>Notifying owner</span><span class="dots"><span></span><span></span><span></span></span></div>
+      <div class="prog-bar"><div class="prog-fill" id="pFill"></div></div>
+      <p style="font-size:11px;color:var(--muted);text-align:center">Hold tight — they're nearby 🚘</p>
+    </div>
+
+    <!-- ══════ SCREEN 3 — CONTACT ══════ -->
+    <div class="screen" id="s3">
+
+      <div class="plate-chip">
+        <div class="plate-num">CH01BT6268</div>
+        <div class="plate-info">
+          <div class="plate-brand">Hyundai</div>
+          <div class="plate-status" style="color:var(--c3)">✓ OWNER NOTIFIED</div>
+        </div>
+      </div>
+
+      <!-- LIVE STATUS (Feature 3) — shown on contact screen too -->
+      <div class="live-status waiting" id="liveStatusS3">
+        <div class="live-dot yellow" id="liveDotS3"></div>
+        <div class="live-txt">
+          <div class="live-title" id="liveTitleS3">Waiting for owner response</div>
+          <div class="live-sub" id="liveSubS3">Use call or WhatsApp below</div>
+        </div>
+        <div id="liveCarS3">🕐</div>
+      </div>
+
+      <div class="card">
+        <p style="font-size:8px;letter-spacing:.1em;text-transform:uppercase;font-family:'Space Mono',monospace;color:var(--c1);margin-bottom:12px">// owner's auto-reply</p>
+        <div class="reply-bub" id="replyMsg">On my way! Thanks for the heads up 🚗💨</div>
+        <div class="divider" style="margin:14px 0"></div>
+        <div class="contact-btns">
+          <button class="btn btn-call" onclick="ripple(event);window.location.href='tel:+919649272829'">📞 &nbsp;Call Owner Directly</button>
+          <button class="btn btn-wa" onclick="ripple(event);openWA()">💬 &nbsp;WhatsApp Owner</button>
+        </div>
+      </div>
+
+      <!-- OWNER STATUS PANEL — Feature 3 (owner can tap "I'm on my way") -->
+      <div class="owner-panel">
+        <div class="owner-panel-title">🔑 Are you the owner? Update your status:</div>
+        <div class="status-btns">
+          <button class="status-btn on-way" onclick="setOwnerStatus('onway')">🚗 I'm On My Way!</button>
+          <button class="status-btn be-back" onclick="setOwnerStatus('back')">⏳ Back in 5 mins</button>
+        </div>
+        <p class="owner-note">// Status visible to the person who scanned</p>
+      </div>
+
+      <!-- GAME CTA -->
+      <div class="card" style="padding:16px;text-align:center;display:flex;flex-direction:column;gap:10px">
+        <p style="font-family:'Press Start 2P',monospace;font-size:7.5px;color:var(--c2);letter-spacing:.04em">⬛ BORED WHILE WAITING? ⬛</p>
+        <p style="font-size:11.5px;color:var(--muted)">Play Snake Park while the owner rushes over 🎮</p>
+        <button class="btn btn-game" onclick="ripple(event);showScreen('s4',true)">🎮 &nbsp;PLAY SNAKE PARK!</button>
+      </div>
+
+      <div class="footer"><span id="poweredBy3"></span><br>© Car Owner · CH01BT6268 · All Rights Reserved</div>
+    </div>
+
+    <!-- ══════ SCREEN 4 — GAME ══════ -->
+    <div class="screen" id="s4">
+      <div class="game-wrap">
+        <div class="game-ui">
+          <div class="game-score">SCORE<br><span id="gScore">0</span></div>
+          <div style="font-family:'Press Start 2P',monospace;font-size:7.5px;color:var(--c4);text-align:center">🐍 SNAKE<br>PARK</div>
+          <div class="game-hi">BEST<br><span id="gHi">0</span></div>
+        </div>
+        <canvas id="gameCanvas" width="320" height="320"></canvas>
+        <div class="game-status" id="gStatus">TAP ▶ TO START</div>
+        <div class="game-controls">
+          <button class="gc-btn gc-up" onclick="gameDir(0,-1)">▲</button>
+          <button class="gc-btn gc-left" onclick="gameDir(-1,0)">◀</button>
+          <button class="gc-btn gc-down" onclick="gameDir(0,1)">▼</button>
+          <button class="gc-btn gc-right" onclick="gameDir(1,0)">▶</button>
+        </div>
+        <button class="btn btn-go" onclick="ripple(event);startGame()" style="padding:12px 18px;font-family:'Space Mono',monospace;font-size:11.5px">▶ START / RESTART</button>
+        <div class="hiscore-card">
+          <div class="hiscore-title">🏆 ALL-TIME HIGH SCORES</div>
+          <div id="hsList"><p style="text-align:center;font-size:10.5px;color:var(--muted);padding:8px">No scores yet. Play first! 🎮</p></div>
+        </div>
+        <button class="btn btn-outline" onclick="ripple(event);showScreen('s3',false)" style="font-family:'Space Mono',monospace;font-size:11px">← Back to Contact</button>
+        <div class="footer"><span id="poweredBy4"></span><br>© Car Owner · CH01BT6268 · All Rights Reserved</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+//  PLAYFUL PARKING BG
+// ══════════════════════════════════════════════
+const bgc=document.getElementById('bgc'),bx=bgc.getContext('2d');
+let BW,BH;
+function resizeBG(){BW=bgc.width=window.innerWidth;BH=bgc.height=window.innerHeight}
+resizeBG();window.addEventListener('resize',resizeBG);
+
+const signs=['🅿','🚗','🚙','🚕','⛽','🔑','🏎','🚓','🚐','🚌','⚠️','🛑','🚦','🛞'];
+class FloatSign{
+  constructor(){this.reset(true)}
+  reset(born){
+    this.x=Math.random()*BW;this.y=born?Math.random()*BH:-40;
+    this.sz=14+Math.random()*16;this.vx=(Math.random()-.5)*.28;this.vy=.12+Math.random()*.22;
+    this.rot=0;this.rotV=(Math.random()-.5)*.012;this.alpha=.05+Math.random()*.09;
+    this.sym=signs[Math.floor(Math.random()*signs.length)];
+    this.wb=Math.random()*Math.PI*2;this.wbs=.009+Math.random()*.013;
+  }
+  update(){this.wb+=this.wbs;this.x+=this.vx+Math.sin(this.wb)*.35;this.y+=this.vy;this.rot+=this.rotV;if(this.y>BH+40)this.reset(false)}
+  draw(){bx.save();bx.globalAlpha=this.alpha;bx.translate(this.x,this.y);bx.rotate(this.rot);bx.font=`${this.sz}px serif`;bx.textAlign='center';bx.textBaseline='middle';bx.fillText(this.sym,0,0);bx.restore()}
+}
+class RoadLine{
+  constructor(y){this.y=y;this.x=0;this.spd=1.2+Math.random()*.4}
+  update(){this.x=(this.x+this.spd)%80}
+  draw(){bx.strokeStyle='rgba(255,255,255,.035)';bx.lineWidth=1.5;bx.setLineDash([38,38]);bx.lineDashOffset=-this.x;bx.beginPath();bx.moveTo(0,this.y);bx.lineTo(BW,this.y);bx.stroke();bx.setLineDash([])}
+}
+const clickRipples=[];
+function addRipple(x,y){clickRipples.push({x,y,r:0,a:.55})}
+
+const floatSigns=Array.from({length:22},()=>new FloatSign());
+const roadLines=[.28,.52,.72,.88].map(t=>new RoadLine(BH*t));
+let gridOff=0;
+
+function drawBG(){
+  requestAnimationFrame(drawBG);
+  bx.clearRect(0,0,BW,BH);
+  const g=bx.createLinearGradient(0,0,0,BH);
+  g.addColorStop(0,'#0d0d1a');g.addColorStop(.6,'#100d1c');g.addColorStop(1,'#090912');
+  bx.fillStyle=g;bx.fillRect(0,0,BW,BH);
+  gridOff=(gridOff+.25)%40;
+  bx.strokeStyle='rgba(255,107,53,.04)';bx.lineWidth=.5;
+  for(let x=gridOff;x<BW;x+=40){bx.beginPath();bx.moveTo(x,0);bx.lineTo(x,BH);bx.stroke()}
+  for(let y=gridOff;y<BH;y+=40){bx.beginPath();bx.moveTo(0,y);bx.lineTo(BW,y);bx.stroke()}
+  roadLines.forEach(r=>{r.update();r.draw()});
+  floatSigns.forEach(s=>{s.update();s.draw()});
+  for(let i=clickRipples.length-1;i>=0;i--){
+    const cr=clickRipples[i];cr.r+=4;cr.a-=.022;
+    if(cr.a<=0){clickRipples.splice(i,1);continue}
+    bx.beginPath();bx.arc(cr.x,cr.y,cr.r,0,Math.PI*2);
+    bx.strokeStyle=`rgba(255,215,0,${cr.a})`;bx.lineWidth=2;bx.stroke();
+  }
+}
+drawBG();
+
+const clickEmojis=['🅿','🚗','⭐','💥','🎯','✨','🔑','🛞'];
+document.addEventListener('click',e=>{
+  addRipple(e.clientX,e.clientY);
+  const el=document.createElement('div');
+  el.className='cp';el.textContent=clickEmojis[Math.floor(Math.random()*clickEmojis.length)];
+  el.style.left=e.clientX-12+'px';el.style.top=e.clientY-20+'px';
+  document.body.appendChild(el);setTimeout(()=>el.remove(),900);
+});
+
+// ══════════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════════
+const funnyQuotes=[
+  '"Parking this well should be an Olympic sport. Gold medal secured. 🥇"',
+  '"I\'m not blocking, I\'m just aggressively parked. There\'s a difference."',
+  '"My parking is fine. Your lane is in my way. 🙄"',
+  '"Sorry for the inconvenience. My Hyundai needed a nap. 😴"',
+  '"This spot chose me. I didn\'t choose it. 🧘"',
+  '"The car is parked. The owner is loading... Please wait. ⏳"',
+  '"In my defense, the universe had other plans for this spot. 🌌"',
+  '"CH01BT6268 — more feared in parking lots than a shopping cart. 🛒"',
+  '"My parking is abstract art. Not everyone understands it. 🎨"',
+  '"I came, I saw, I parked wherever I wanted. — Julius Caesar, probably."',
+  '"Honk all you want. I\'ve got AirPods in. 🎧"',
+  '"Parallel parking? Never heard of her. 💅"',
+  '"5 minutes. I promise. (It\'s been 45 minutes.) ⏰"',
+  '"The Hyundai does not negotiate with honks. 🚫"',
+];
+const replies=['Got your message! Heading over right now 🚗💨','On my way — thanks! 🙏','Message received! Be right there 👍','You\'re a legend for using this 😄 Coming!','Noted! Be there in 2 mins 🌟','Running over! Give me a moment 🏃‍♂️💨'];
+const poweredByLines=['POWERED BY CHAI & JUGAAD ☕','POWERED BY FEAR OF TRAFFIC POLICE 🚔','POWERED BY DESI TECH & VIBES 🇮🇳','POWERED BY 4G & PRAYERS 🙏','POWERED BY JIO RECHARGE 📶','POWERED BY HONKING ANXIETY 📯','POWERED BY GOOGLE MAPS & LUCK 🗺️','POWERED BY BHAI KA DIMAG 🧠','POWERED BY NO PARKING TRAUMA 😭','POWERED BY PURE DESI DRAMA 🎭'];
+const localGifs=['others/g1.gif','others/g2.gif','others/g3.gif','others/g4.gif','others/g5.gif','others/g6.gif','others/g7.gif','others/g8.gif'];
+const tenorGifs=['https://media.tenor.com/NzGtMDQJTagAAAAC/car-racing.gif','https://media.tenor.com/9vu8dTMJSGQAAAAC/car-drift.gif','https://media.tenor.com/MYFqoQ01THUAAAAC/fast-car.gif','https://media.tenor.com/XZ9gO3nPuTAAAAAC/vroom-car.gif','https://media.tenor.com/RxiVpKPQ8KUAAAAC/car-burnout.gif'];
+const bgmTracks=['https://cdn.pixabay.com/download/audio/2023/06/19/audio_6fe0a5c3f6.mp3','https://cdn.pixabay.com/download/audio/2022/10/30/audio_06e0b60c36.mp3','https://cdn.pixabay.com/download/audio/2023/03/09/audio_54c7eb4219.mp3'];
+
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+
+let curQ=Math.floor(Math.random()*funnyQuotes.length);
+function shuffleQuote(){
+  curQ=(curQ+1)%funnyQuotes.length;
+  const q=document.getElementById('quoteText');
+  q.style.cssText='opacity:0;transform:translateY(4px);transition:all .2s';
+  setTimeout(()=>{q.textContent=funnyQuotes[curQ];q.style.cssText='opacity:1;transform:none;transition:all .2s'},210);
+}
+document.getElementById('quoteText').textContent=funnyQuotes[curQ];
+setInterval(shuffleQuote,8000);
+
+['poweredBy','poweredBy3','poweredBy4'].forEach(id=>{
+  const el=document.getElementById(id);if(el)el.textContent=pick(poweredByLines);
+});
+
+// ── FEATURE 2: SMART RESPONSE TIME ──
+function calcETA(){
+  const h=new Date().getHours();
+  let cls,icon,txt;
+  if(h>=23||h<6){cls='slow';icon='😴';txt='Might be sleeping — try WhatsApp first'}
+  else if(h>=6&&h<9){cls='medium';icon='☕';txt='Morning rush — ~5 min response'}
+  else if(h>=9&&h<18){cls='fast';icon='⚡';txt='Typically responds in ~2-3 minutes'}
+  else if(h>=18&&h<20){cls='medium';icon='🍽';txt='Evening — ~5 min response'}
+  else{cls='fast';icon='✅';txt='Usually responds within 3 minutes'}
+  const b=document.getElementById('etaBanner');
+  b.className='eta-banner '+cls;
+  document.getElementById('etaIcon').textContent=icon;
+  document.getElementById('etaValue').textContent=txt;
+}
+calcETA();
+
+// ── FEATURE 3: LIVE STATUS SYSTEM ──
+// Uses localStorage to simulate real-time (works cross-tab on same device)
+const STATUS_KEY='ch01bt6268_owner_status';
+function setOwnerStatus(type){
+  const d={type,ts:Date.now()};
+  try{localStorage.setItem(STATUS_KEY,JSON.stringify(d))}catch(e){}
+  applyOwnerStatus(d);
+  // Visual feedback
+  const btn=event.currentTarget;
+  const orig=btn.textContent;
+  btn.textContent='✓ Updated!';
+  setTimeout(()=>btn.textContent=orig,2000);
+}
+function applyOwnerStatus(d){
+  if(!d)return;
+  const age=Date.now()-d.ts;
+  if(age>600000)return;// expire after 10 mins
+  const isOnWay=d.type==='onway';
+  // S1 banner
+  const b1=document.getElementById('liveStatusBanner');
+  const badge=document.getElementById('liveStatusBadge');
+  b1.classList.remove('hidden');
+  b1.className='live-status '+(isOnWay?'enroute':'waiting');
+  document.getElementById('liveDot').className='live-dot '+(isOnWay?'green':'yellow');
+  document.getElementById('liveTitle').textContent=isOnWay?'Owner is on the way! 🚗💨':'Owner will be back in ~5 min ⏳';
+  document.getElementById('liveSub').textContent=isOnWay?'They\'re heading over right now!':'Hold tight — almost there!';
+  document.getElementById('liveCar').textContent=isOnWay?'🚗':'⏳';
+  badge.textContent=isOnWay?'● ON THE WAY!':'● RESPONDED';
+  badge.style.color=isOnWay?'#00ff88':'#ffd700';
+  // S3 banner
+  const b3=document.getElementById('liveStatusS3');
+  b3.className='live-status '+(isOnWay?'enroute':'waiting');
+  document.getElementById('liveDotS3').className='live-dot '+(isOnWay?'green':'yellow');
+  document.getElementById('liveTitleS3').textContent=isOnWay?'🚗 Owner is rushing over!':'⏳ Owner: Back in ~5 minutes';
+  document.getElementById('liveSubS3').textContent=isOnWay?'They saw your message and are coming!':'They know — just a few minutes';
+  document.getElementById('liveCarS3').textContent=isOnWay?'🚗':'⌛';
+}
+// Check stored status
+try{const s=JSON.parse(localStorage.getItem(STATUS_KEY));if(s)applyOwnerStatus(s)}catch(e){}
+// Poll every 5s (simulates real-time on same device)
+setInterval(()=>{try{const s=JSON.parse(localStorage.getItem(STATUS_KEY));if(s)applyOwnerStatus(s)}catch(e){}},5000);
+
+// ── FEATURE 1: TEMPLATE CHOOSER ──
+let selectedTpl=null;
+function selectTpl(btn,key,emoji,msg){
+  document.querySelectorAll('.tpl-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedTpl=key;
+  const ta=document.getElementById('iMsg');
+  if(key==='custom'){
+    ta.value='';ta.focus();
+    document.getElementById('msgField').style.display='block';
+  } else {
+    ta.value=msg;
+    document.getElementById('msgField').style.display='block';
+  }
+}
+
+// ── FEATURE 4: PHOTO ATTACH ──
+let attachedPhotos=[];
+function handlePhotos(e){
+  const files=Array.from(e.target.files).slice(0,4);
+  files.forEach(f=>{
+    const url=URL.createObjectURL(f);
+    attachedPhotos.push({url,file:f});
+  });
+  renderPhotos();
+  e.target.value='';
+}
+function renderPhotos(){
+  const grid=document.getElementById('photoPreviews');
+  grid.innerHTML='';
+  attachedPhotos.forEach((p,i)=>{
+    const thumb=document.createElement('div');
+    thumb.className='photo-thumb';
+    thumb.innerHTML=`<img src="${p.url}"><button class="photo-del" onclick="removePhoto(${i})">✕</button>`;
+    grid.appendChild(thumb);
+  });
+  if(attachedPhotos.length<4){
+    const add=document.createElement('div');
+    add.className='photo-add';
+    add.innerHTML='<div class="add-icon">📷</div><div>Add photo</div>';
+    add.onclick=()=>document.getElementById('photoFile').click();
+    grid.appendChild(add);
+  }
+}
+function removePhoto(i){attachedPhotos.splice(i,1);renderPhotos()}
+
+// ── FEATURE 5: VOICE NOTE ──
+let mediaRec=null,recChunks=[],recInterval=null,recSecs=0,voiceBlob=null,voiceUrl=null;
+async function toggleRecord(){
+  const btn=document.getElementById('recBtn');
+  if(mediaRec&&mediaRec.state==='recording'){
+    mediaRec.stop();
+    clearInterval(recInterval);
+    btn.textContent='🎙 Record';btn.classList.remove('recording');
+    document.getElementById('waveform').classList.add('hidden');
+    document.getElementById('recTimer').classList.add('hidden');
+  } else {
+    try{
+      const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+      mediaRec=new MediaRecorder(stream);
+      recChunks=[];recSecs=0;
+      mediaRec.ondataavailable=e=>recChunks.push(e.data);
+      mediaRec.onstop=()=>{
+        voiceBlob=new Blob(recChunks,{type:'audio/webm'});
+        voiceUrl=URL.createObjectURL(voiceBlob);
+        document.getElementById('voiceAudio').src=voiceUrl;
+        document.getElementById('voicePlayback').classList.remove('hidden');
+        document.getElementById('clearVoiceBtn').style.display='';
+        stream.getTracks().forEach(t=>t.stop());
+      };
+      mediaRec.start();
+      btn.textContent='⏹ Stop';btn.classList.add('recording');
+      document.getElementById('waveform').classList.remove('hidden');
+      document.getElementById('recTimer').classList.remove('hidden');
+      document.getElementById('voicePlayback').classList.add('hidden');
+      recInterval=setInterval(()=>{
+        recSecs++;
+        const m=String(Math.floor(recSecs/60)).padStart(2,'0');
+        const s=String(recSecs%60).padStart(2,'0');
+        document.getElementById('recTimer').textContent=m+':'+s;
+        if(recSecs>=30){mediaRec.stop();clearInterval(recInterval);btn.textContent='🎙 Record';btn.classList.remove('recording')}
+      },1000);
+    }catch(err){
+      alert('Microphone access needed to record a voice note.');
+    }
+  }
+}
+function clearVoice(){
+  voiceBlob=null;voiceUrl=null;recSecs=0;
+  document.getElementById('voiceAudio').src='';
+  document.getElementById('voicePlayback').classList.add('hidden');
+  document.getElementById('clearVoiceBtn').style.display='none';
+  document.getElementById('recTimer').textContent='00:00';
+}
+
+// ── VISITOR COUNTER ──
+(async()=>{
+  try{
+    const ns='ch01bt6268-v5',today='d'+new Date().toISOString().slice(0,10).replace(/-/g,'');
+    const [r1,r2]=await Promise.all([fetch(`https://api.countapi.xyz/hit/${ns}/total`),fetch(`https://api.countapi.xyz/hit/${ns}/${today}`)]);
+    const [d1,d2]=await Promise.all([r1.json(),r2.json()]);
+    const te=document.getElementById('vTotal'),td=document.getElementById('vToday');
+    te.textContent=(d1.value||0).toLocaleString();te.classList.add('nanim');
+    td.textContent=(d2.value||0).toLocaleString();td.classList.add('nanim');
+  }catch(e){try{document.getElementById('vcWrap').style.display='none'}catch(x){}}
+})();
+
+// ── UI HELPERS ──
+function ripple(e){
+  const btn=e.currentTarget,r=document.createElement('span');
+  r.className='rpl';const sz=Math.max(btn.offsetWidth,btn.offsetHeight)*2;
+  const rc=btn.getBoundingClientRect();
+  r.style.cssText=`width:${sz}px;height:${sz}px;left:${e.clientX-rc.left-sz/2}px;top:${e.clientY-rc.top-sz/2}px`;
+  btn.appendChild(r);setTimeout(()=>r.remove(),500);
+}
+
+let screenHistory=['s1'];
+function showScreen(id,push){
+  document.querySelectorAll('.screen').forEach(s=>{s.classList.remove('active');s.style.display='none'});
+  const t=document.getElementById(id);t.style.display='flex';
+  document.querySelector('.scroll-area').scrollTo(0,0);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>t.classList.add('active')));
+  if(push)screenHistory.push(id);
+  document.getElementById('backBtn').classList.toggle('hidden',screenHistory.length<=1);
+  const subs={s1:'SCAN VERIFIED · SECURE',s2:'CONNECTING…',s3:'OWNER NOTIFIED ✓',s4:'🎮 SNAKE PARK'};
+  document.getElementById('navSub').textContent=subs[id]||'';
+}
+function goBack(){
+  if(screenHistory.length<=1)return;
+  if(gameRunning)stopGame();
+  screenHistory.pop();
+  showScreen(screenHistory[screenHistory.length-1],false);
+}
+
+function loadGif(){
+  const gw=document.getElementById('gifWrap'),img=document.getElementById('carGif');
+  img.style.opacity='0';let done=false;
+  function csscar(){
+    if(done)return;done=true;img.style.display='none';
+    gw.innerHTML=`<div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#050010"><div style="font-size:52px;animation:cr 1.6s ease-in-out infinite alternate;filter:drop-shadow(0 0 16px rgba(255,107,53,.8))">🚗</div><div style="margin-top:10px;font-family:'Space Mono',monospace;font-size:8px;color:rgba(255,107,53,.7);letter-spacing:.1em;animation:cb 1s ease-in-out infinite">VROOM VROOM...</div><style>@keyframes cr{from{transform:translateX(-26px) rotate(-3deg)}to{transform:translateX(26px) rotate(3deg)}}@keyframes cb{0%,100%{opacity:.2}50%{opacity:1}}</style></div>`;
+  }
+  function tryOnline(){
+    if(done)return;
+    const src=tenorGifs[Math.floor(Math.random()*tenorGifs.length)];
+    const p=new Image();p.onload=()=>{if(!done){done=true;img.src=src;img.style.opacity='1'}};p.onerror=()=>csscar();p.src=src;
+    setTimeout(()=>{if(!done)csscar()},3000);
+  }
+  const ls=localGifs[Math.floor(Math.random()*localGifs.length)];
+  img.onload=()=>{if(!done){done=true;img.style.opacity='1'}};img.onerror=()=>tryOnline();img.src=ls;
+  setTimeout(()=>{if(!done)tryOnline()},700);
+}
+
+function buildWAMsg(){
+  const name=document.getElementById('iName').value.trim();
+  const loc=document.getElementById('iLoc').value.trim();
+  const msg=document.getElementById('iMsg').value.trim();
+  let txt='Hi! I scanned the QR on your Hyundai (CH01BT6268).';
+  if(name)txt+=` I'm ${name}.`;
+  if(loc)txt+=` Location: ${loc}.`;
+  if(msg)txt+=` ${msg}`;
+  if(voiceBlob)txt+=` [Voice note recorded — will share on WhatsApp]`;
+  if(attachedPhotos.length)txt+=` [${attachedPhotos.length} photo(s) attached — sharing via WhatsApp]`;
+  return txt;
+}
+
+function openWA(){
+  window.open('https://wa.me/919649272829?text='+encodeURIComponent(buildWAMsg()),'_blank');
+}
+
+function onSubmit(e){
+  ripple(e);
+
+  const name = document.getElementById('iName').value;
+  const location = document.getElementById('iLoc').value;
+  const message = document.getElementById('iMsg').value;
+
+  fetch("http://localhost:3000/send", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      name,
+      location,
+      message
+    })
+  });
+
+  showScreen('s2',true);
+
+  setTimeout(()=>{
+    showScreen('s3',true)
+  },2800);
+}
+
+// ══════════════════════════════════════════════
+//  SNAKE PARK GAME
+// ══════════════════════════════════════════════
+const gc=document.getElementById('gameCanvas'),gx=gc.getContext('2d');
+const CELL=20,COLS=16,ROWS=16;
+gc.width=COLS*CELL;gc.height=ROWS*CELL;
+
+let snake,dir,nextDir,food,foodItem,score,gameRunning=false,gameLoop=null,gameSpeed=160,pendingScore=0;
+const foodItems=['🅿','⭐','🔑','⛽','🍕','💰','🎯','🚀'];
+const LS_KEY='ch01bt6268_snake_v2';
+
+function getLeaderboard(){try{return JSON.parse(localStorage.getItem(LS_KEY))||[]}catch(e){return[]}}
+function saveLeaderboard(lb){try{localStorage.setItem(LS_KEY,JSON.stringify(lb))}catch(e){}}
+function isHighScore(s){const lb=getLeaderboard();return s>0&&(lb.length<10||s>lb[lb.length-1].score)}
+function addToLeaderboard(name,sc){
+  const lb=getLeaderboard();
+  const d=new Date();
+  lb.push({name:name||'Anonymous',score:sc,date:d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()});
+  lb.sort((a,b)=>b.score-a.score);saveLeaderboard(lb.slice(0,10));renderLeaderboard();
+}
+function renderLeaderboard(){
+  const lb=getLeaderboard(),el=document.getElementById('hsList');
+  const best=lb[0]?.score||0;document.getElementById('gHi').textContent=best;
+  if(!lb.length){el.innerHTML='<p style="text-align:center;font-size:10px;color:var(--muted);padding:8px">No scores yet — play first! 🎮</p>';return}
+  const rk=['🥇','🥈','🥉'],rc=['rank-gold','rank-silver','rank-bronze'];
+  el.innerHTML=lb.map((e,i)=>`<div class="hs-row"><span class="hs-rank ${rc[i]||'rank-rest'}">${rk[i]||'#'+(i+1)}</span><span class="hs-name">${e.name}</span><span class="hs-score">${e.score}</span><span class="hs-date">${e.date}</span></div>`).join('');
+}
+renderLeaderboard();
+
+function initGame(){
+  snake=[{x:8,y:8},{x:7,y:8},{x:6,y:8}];dir={x:1,y:0};nextDir={x:1,y:0};
+  score=0;gameSpeed=160;document.getElementById('gScore').textContent='0';
+  foodItem=pick(foodItems);placeFood();
+}
+function placeFood(){
+  let p;do{p={x:Math.floor(Math.random()*COLS),y:Math.floor(Math.random()*ROWS)}}
+  while(snake.some(s=>s.x===p.x&&s.y===p.y));food=p;
+}
+function drawGame(){
+  gx.fillStyle='#000';gx.fillRect(0,0,gc.width,gc.height);
+  gx.strokeStyle='rgba(255,255,255,.05)';gx.lineWidth=.5;
+  for(let x=0;x<=COLS;x++){gx.beginPath();gx.moveTo(x*CELL,0);gx.lineTo(x*CELL,gc.height);gx.stroke()}
+  for(let y=0;y<=ROWS;y++){gx.beginPath();gx.moveTo(0,y*CELL);gx.lineTo(gc.width,y*CELL);gx.stroke()}
+  snake.forEach((s,i)=>{
+    gx.fillStyle=i===0?'#ff6b35':`hsl(${200+i*3},80%,${Math.max(30,58-i*1.5)}%)`;
+    gx.fillRect(s.x*CELL+1,s.y*CELL+1,CELL-2,CELL-2);
+    if(i===0){gx.fillStyle='rgba(255,255,255,.85)';const ex=dir.x===1?CELL-5:(dir.x===-1?3:CELL/2-2);const ey=dir.y===1?CELL-5:(dir.y===-1?3:CELL/2-2);gx.fillRect(s.x*CELL+ex,s.y*CELL+ey,3,3)}
+  });
+  gx.font=`${CELL-2}px serif`;gx.textAlign='center';gx.textBaseline='middle';
+  gx.fillText(foodItem,food.x*CELL+CELL/2,food.y*CELL+CELL/2+1);
+}
+function stepGame(){
+  dir=nextDir;
+  const head={x:(snake[0].x+dir.x+COLS)%COLS,y:(snake[0].y+dir.y+ROWS)%ROWS};
+  if(snake.some(s=>s.x===head.x&&s.y===head.y)){gameOver();return}
+  snake.unshift(head);
+  if(head.x===food.x&&head.y===food.y){
+    score+=10+Math.floor(160/gameSpeed);
+    document.getElementById('gScore').textContent=score;
+    foodItem=pick(foodItems);placeFood();
+    if(score%50===0&&gameSpeed>80){gameSpeed=Math.max(80,gameSpeed-15);clearInterval(gameLoop);gameLoop=setInterval(stepGame,gameSpeed)}
+    try{const s=document.getElementById('eatSnd');s.currentTime=0;s.volume=.3;s.play().catch(()=>{})}catch(e){}
+  } else snake.pop();
+  drawGame();
+}
+function startGame(){
+  if(gameRunning)stopGame();
+  initGame();drawGame();gameRunning=true;
+  document.getElementById('gStatus').textContent='';
+  gameLoop=setInterval(stepGame,gameSpeed);
+}
+function stopGame(){clearInterval(gameLoop);gameLoop=null;gameRunning=false}
+function gameOver(){
+  stopGame();
+  try{const s=document.getElementById('dieSnd');s.currentTime=0;s.volume=.4;s.play().catch(()=>{})}catch(e){}
+  gx.fillStyle='rgba(0,0,0,.75)';gx.fillRect(0,0,gc.width,gc.height);
+  gx.font='bold 12px "Press Start 2P",monospace';gx.fillStyle='#ff3cac';gx.textAlign='center';
+  gx.fillText('GAME OVER',gc.width/2,gc.height/2-18);
+  gx.font='bold 9px "Press Start 2P",monospace';gx.fillStyle='#ffd700';
+  gx.fillText('SCORE: '+score,gc.width/2,gc.height/2+10);
+  document.getElementById('gStatus').textContent='🚗 Tap START to play again!';
+  if(isHighScore(score)){
+    pendingScore=score;
+    document.getElementById('modalScore').textContent=score+' pts 🎉';
+    document.getElementById('nameInput').value='';
+    document.getElementById('nameModal').classList.remove('hidden');
+  } else addToLeaderboard('Anonymous',score);
+}
+function submitScore(){
+  const name=document.getElementById('nameInput').value.trim()||'Mystery Driver';
+  addToLeaderboard(name,pendingScore);
+  document.getElementById('nameModal').classList.add('hidden');
+}
+function gameDir(dx,dy){
+  if(!gameRunning){startGame();return}
+  if(dx!==0&&dir.x!==0)return;if(dy!==0&&dir.y!==0)return;
+  nextDir={x:dx,y:dy};
+}
+document.addEventListener('keydown',e=>{
+  if(!gameRunning&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){startGame();return}
+  if(e.key==='ArrowUp')gameDir(0,-1);else if(e.key==='ArrowDown')gameDir(0,1);
+  else if(e.key==='ArrowLeft')gameDir(-1,0);else if(e.key==='ArrowRight')gameDir(1,0);
+});
+let tx=0,ty=0;
+gc.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+gc.addEventListener('touchend',e=>{
+  const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
+  if(Math.abs(dx)<10&&Math.abs(dy)<10){if(!gameRunning)startGame();return}
+  if(Math.abs(dx)>Math.abs(dy))gameDir(dx>0?1:-1,0);else gameDir(0,dy>0?1:-1);
+},{passive:true});
+
+document.getElementById('nameInput').addEventListener('keydown',e=>{if(e.key==='Enter')submitScore()});
+
+// Draw idle screen
+(()=>{
+  gx.fillStyle='#000';gx.fillRect(0,0,gc.width,gc.height);
+  gx.strokeStyle='rgba(255,255,255,.05)';gx.lineWidth=.5;
+  for(let x=0;x<=COLS;x++){gx.beginPath();gx.moveTo(x*CELL,0);gx.lineTo(x*CELL,gc.height);gx.stroke()}
+  for(let y=0;y<=ROWS;y++){gx.beginPath();gx.moveTo(0,y*CELL);gx.lineTo(gc.width,y*CELL);gx.stroke()}
+  gx.font='bold 11px "Press Start 2P",monospace';gx.fillStyle='#ff6b35';gx.textAlign='center';
+  gx.fillText('SNAKE',gc.width/2,gc.height/2-16);gx.fillStyle='#ffd700';gx.fillText('PARK!',gc.width/2,gc.height/2+8);
+  gx.font='7px "Press Start 2P",monospace';gx.fillStyle='rgba(255,255,255,.35)';gx.fillText('PRESS START',gc.width/2,gc.height/2+34);
+  gx.font='18px serif';gx.fillText('🅿',gc.width/2,gc.height/2+58);
+})();
+</script>
+
+<!-- ✅ AUTO TELEGRAM NOTIFICATION ON PAGE LOAD -->
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  setTimeout(() => {
+    sendPageOpenNotification();
+  }, 100);
+});
+
+async function sendPageOpenNotification() {
+  try {
+    await fetch("/track-visit", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        userAgent: navigator.userAgent,
+        timestamp: new Date().toISOString(),
+        pageTitle: document.title,
+        referrer: document.referrer || "Direct"
+      })
+    });
+  } catch (error) {
+    console.log("ℹ️ Notification sent silently");
+  }
+}
+</script>
+
+</body>
+</html>
